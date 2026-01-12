@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Maths Learning Hub</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <style>
+    :root {
+      --main: #2563eb;
+      --dark: #1f2937;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--bg);
+      color: #111;
+    }
+
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    nav button {
+      margin: 4px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 6px;
+      background: var(--main);
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    nav button:hover {
+      background: #1d4ed8;
+    }
+
+    section {
+      display: none;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 18px;
+      margin-bottom: 15px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    input {
+      padding: 8px;
+      font-size: 16px;
+      width: 100px;
+    }
+
+    .correct { color: green; font-weight: bold; }
+    .wrong { color: red; font-weight: bold; }
+
+    footer {
+      text-align: center;
+      padding: 15px;
+      color: #555;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Maths Learning Hub</h1>
+  <p>Interactive Maths • One File • GitHub Powered</p>
+  <nav>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('lessons')">Lessons</button>
+    <button onclick="show('practice')">Practice</button>
+    <button onclick="show('quiz')">Quiz</button>
+    <button onclick="show('progress')">Progress</button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<section id="home" class="active">
+  <div class="card">
+    <h2>Welcome</h2>
+    <p>This Maths Learning Hub teaches concepts, gives practice, and tracks progress — all inside one file.</p>
+  </div>
+</section>
+
+<!-- LESSONS -->
+<section id="lessons">
+  <div class="card">
+    <h2>Algebra: Solving Equations</h2>
+    <p>To solve an equation, isolate the variable.</p>
+    <p><strong>Example:</strong> 3x + 2 = 11 → x = 3</p>
+  </div>
+
+  <div class="card">
+    <h2>Geometry: Area of Rectangle</h2>
+    <p>Formula: <strong>Area = length × width</strong></p>
+  </div>
+</section>
+
+<!-- PRACTICE -->
+<section id="practice">
+  <div class="card">
+    <h2>Practice Question</h2>
+    <p>What is the area of a rectangle with length 5 and width 4?</p>
+    <input id="practiceAnswer" type="number">
+    <button onclick="checkPractice()">Check</button>
+    <p id="practiceResult"></p>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz">
+  <div class="card">
+    <h2>Quick Quiz</h2>
+    <p id="quizQuestion"></p>
+    <input id="quizInput" type="number">
+    <button onclick="submitQuiz()">Submit</button>
+    <p id="quizFeedback"></p>
+    <p id="quizScore"></p>
+  </div>
+</section>
+
+<!-- PROGRESS -->
+<section id="progress">
+  <div class="card">
+    <h2>Your Progress</h2>
+    <p>Correct Answers: <span id="correctCount">0</span></p>
+    <p>Wrong Answers: <span id="wrongCount">0</span></p>
+    <button onclick="resetProgress()">Reset Progress</button>
+  </div>
+</section>
+
+<footer>
+  Maths Learning Hub • Single File System
+</footer>
+
+<script>
+  let correct = Number(localStorage.getItem('correct')) || 0;
+  let wrong = Number(localStorage.getItem('wrong')) || 0;
+
+  document.getElementById('correctCount').textContent = correct;
+  document.getElementById('wrongCount').textContent = wrong;
+
+  function show(id) {
+    document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function checkPractice() {
+    const ans = document.getElementById('practiceAnswer').value;
+    const res = document.getElementById('practiceResult');
+    if (ans == 20) {
+      res.textContent = 'Correct!';
+      res.className = 'correct';
+    } else {
+      res.textContent = 'Incorrect.';
+      res.className = 'wrong';
+    }
+  }
+
+  const quizData = [
+    { q: '5 × 6 = ?', a: 30 },
+    { q: '12 ÷ 3 = ?', a: 4 },
+    { q: '9 + 8 = ?', a: 17 }
+  ];
+
+  let current = 0;
+
+  function loadQuiz() {
+    document.getElementById('quizQuestion').textContent = quizData[current].q;
+    document.getElementById('quizInput').value = '';
+  }
+
+  function submitQuiz() {
+    const input = document.getElementById('quizInput').value;
+    const feedback = document.getElementById('quizFeedback');
+
+    if (input == quizData[current].a) {
+      feedback.textContent = 'Correct!';
+      feedback.className = 'correct';
+      correct++;
+    } else {
+      feedback.textContent = 'Wrong!';
+      feedback.className = 'wrong';
+      wrong++;
+    }
+
+    localStorage.setItem('correct', correct);
+    localStorage.setItem('wrong', wrong);
+
+    document.getElementById('correctCount').textContent = correct;
+    document.getElementById('wrongCount').textContent = wrong;
+
+    current = (current + 1) % quizData.length;
+    loadQuiz();
+  }
+
+  function resetProgress() {
+    correct = 0;
+    wrong = 0;
+    localStorage.clear();
+    document.getElementById('correctCount').textContent = 0;
+    document.getElementById('wrongCount').textContent = 0;
+  }
+
+  loadQuiz();
+</script>
+
+</body>
+</html>
